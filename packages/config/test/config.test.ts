@@ -85,6 +85,7 @@ describe("presets", () => {
     ["openai", "https://api.openai.com/v1", "gpt-4.1-mini"],
     ["gemini", "https://generativelanguage.googleapis.com/v1beta/openai", "gemini-2.5-flash"],
     ["groq", "https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"],
+    ["fireworks", "https://api.fireworks.ai/inference/v1", "accounts/fireworks/models/glm-5p3-flash"],
   ];
   it.each(cases)("%s has its base URL and default model", (preset, baseUrl, model) => {
     expect(presetProvider(preset, "k")).toMatchObject({ baseUrl, model, apiKey: "k" });
@@ -150,6 +151,14 @@ describe("env vars override the file", () => {
     const groq = loadConfig({ ...env, CLIPY_MODEL_PROVIDER: "groq", CLIPY_MODEL_API_KEY: "gsk-env" });
     expect(groq.modelPreset).toBe("groq");
     expect(groq.model).toEqual({ baseUrl: "https://api.groq.com/openai/v1", apiKey: "gsk-env", model: "llama-3.3-70b-versatile" });
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_MODEL_PROVIDER: "fireworks" })).message).toMatch(/Fireworks AI needs an API key/);
+    const fireworks = loadConfig({ ...env, CLIPY_MODEL_PROVIDER: "fireworks", CLIPY_MODEL_API_KEY: "fw-env" });
+    expect(fireworks.modelPreset).toBe("fireworks");
+    expect(fireworks.model).toEqual({
+      baseUrl: "https://api.fireworks.ai/inference/v1",
+      apiKey: "fw-env",
+      model: "accounts/fireworks/models/glm-5p3-flash",
+    });
   });
 
   it("never sends the saved key to another base URL", () => {

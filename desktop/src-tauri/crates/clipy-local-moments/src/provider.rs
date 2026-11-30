@@ -53,17 +53,19 @@ pub enum Preset {
     OpenAi,
     Gemini,
     Groq,
+    Fireworks,
     Ollama,
     LmStudio,
     Custom,
 }
 
 impl Preset {
-    pub const ALL: [Preset; 7] = [
+    pub const ALL: [Preset; 8] = [
         Preset::OpenRouter,
         Preset::OpenAi,
         Preset::Gemini,
         Preset::Groq,
+        Preset::Fireworks,
         Preset::Ollama,
         Preset::LmStudio,
         Preset::Custom,
@@ -76,6 +78,7 @@ impl Preset {
             Preset::OpenAi => "openai",
             Preset::Gemini => "gemini",
             Preset::Groq => "groq",
+            Preset::Fireworks => "fireworks",
             Preset::Ollama => "ollama",
             Preset::LmStudio => "lmstudio",
             Preset::Custom => "custom",
@@ -102,6 +105,7 @@ impl Preset {
             Preset::OpenAi => "OpenAI",
             Preset::Gemini => "Gemini",
             Preset::Groq => "Groq",
+            Preset::Fireworks => "Fireworks AI",
             Preset::Ollama => "Ollama",
             Preset::LmStudio => "LM Studio",
             Preset::Custom => "A custom provider",
@@ -115,6 +119,7 @@ impl Preset {
             Preset::OpenAi => Some("https://api.openai.com/v1"),
             Preset::Gemini => Some("https://generativelanguage.googleapis.com/v1beta/openai"),
             Preset::Groq => Some("https://api.groq.com/openai/v1"),
+            Preset::Fireworks => Some("https://api.fireworks.ai/inference/v1"),
             Preset::Ollama => Some("http://127.0.0.1:11434/v1"),
             Preset::LmStudio => Some("http://127.0.0.1:1234/v1"),
             Preset::Custom => None,
@@ -128,6 +133,7 @@ impl Preset {
             Preset::OpenAi => Some("gpt-4.1-mini"),
             Preset::Gemini => Some("gemini-2.5-flash"),
             Preset::Groq => Some("llama-3.3-70b-versatile"),
+            Preset::Fireworks => Some("accounts/fireworks/models/glm-5p3-flash"),
             _ => None,
         }
     }
@@ -1030,6 +1036,17 @@ mod tests {
                 .model,
             "gpt-4.1-mini"
         );
+        let fireworks =
+            ProviderConfig::from_preset(Preset::Fireworks, Some("k"), None, None).unwrap();
+        assert_eq!(fireworks.base_url, "https://api.fireworks.ai/inference/v1");
+        assert_eq!(fireworks.model, "accounts/fireworks/models/glm-5p3-flash");
+        assert!(
+            ProviderConfig::from_preset(Preset::Fireworks, None, None, None)
+                .unwrap_err()
+                .0
+                .contains("Fireworks AI needs an API key")
+        );
+        assert_eq!(Preset::from_id("fireworks").unwrap(), Preset::Fireworks);
         assert_eq!(Preset::from_id("lmstudio").unwrap(), Preset::LmStudio);
         assert!(Preset::from_id("nope").is_err());
     }

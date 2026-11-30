@@ -19,6 +19,7 @@
                 "openai",
                 "gemini",
                 "groq",
+                "fireworks",
                 "ollama",
                 "lmstudio",
                 "custom"

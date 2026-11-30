@@ -60,6 +60,8 @@ pub enum ModelPreset {
     Gemini,
     #[serde(rename = "groq")]
     Groq,
+    #[serde(rename = "fireworks")]
+    Fireworks,
     #[serde(rename = "ollama")]
     Ollama,
     #[serde(rename = "lmstudio")]
@@ -77,6 +79,7 @@ impl ModelPreset {
             ModelPreset::OpenAi => Preset::OpenAi,
             ModelPreset::Gemini => Preset::Gemini,
             ModelPreset::Groq => Preset::Groq,
+            ModelPreset::Fireworks => Preset::Fireworks,
             ModelPreset::Ollama => Preset::Ollama,
             ModelPreset::LmStudio => Preset::LmStudio,
             ModelPreset::Custom => Preset::Custom,
@@ -1005,6 +1008,7 @@ mod tests {
             (ModelPreset::OpenAi, "openai"),
             (ModelPreset::Gemini, "gemini"),
             (ModelPreset::Groq, "groq"),
+            (ModelPreset::Fireworks, "fireworks"),
             (ModelPreset::Ollama, "ollama"),
             (ModelPreset::LmStudio, "lmstudio"),
             (ModelPreset::Custom, "custom"),
@@ -1251,6 +1255,40 @@ mod tests {
         let again = KeyFile::from_bytes(Some(&k.to_bytes()));
         assert_eq!(again, k);
         assert_eq!(KeyFile::from_bytes(Some(b"not json")), KeyFile::default());
+    }
+
+    #[test]
+    fn fireworks_preset_uses_its_url_and_default_model() {
+        let (s, k) = apply_save(
+            &windows(),
+            &KeyFile::default(),
+            &save(json!({"model":{"preset":"fireworks","model":null,"baseUrl":null,"apiKey":{"action":"set","value":"fw-1"}}})),
+            Platform::Windows,
+        )
+        .unwrap();
+        assert_eq!(s.model.preset, ModelPreset::Fireworks);
+        match moment_provider(&s, &k) {
+            MomentProvider::Ready { config, recipient } => {
+                assert_eq!(config.base_url, "https://api.fireworks.ai/inference/v1");
+                assert_eq!(config.model, "accounts/fireworks/models/glm-5p3-flash");
+                assert_eq!(recipient.name, "Fireworks AI");
+                assert_eq!(recipient.host, "api.fireworks.ai");
+            }
+            other => panic!("expected a ready provider, got {other:?}"),
+        }
+        let unkeyed = StoredSettings {
+            model: s.model.clone(),
+            ..windows()
+        };
+        match moment_provider(&unkeyed, &KeyFile::default()) {
+            MomentProvider::Unusable { message } => {
+                assert_eq!(
+                    message,
+                    "Fireworks AI needs an API key. Add it in Settings."
+                )
+            }
+            other => panic!("expected a missing-key error, got {other:?}"),
+        }
     }
 
     #[test]
