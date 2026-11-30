@@ -181,6 +181,14 @@ describe("env vars override the file", () => {
       apiKey: "rev-key",
       model: "machine",
     });
+    expect(errorOf(() => loadConfig({ ...env, CLIPY_TRANSCRIBE: "gladia" })).message).toMatch(
+      /gladia needs an API key.*CLIPY_TRANSCRIBE_API_KEY/,
+    );
+    expect(loadConfig({ ...env, CLIPY_TRANSCRIBE: "gladia", CLIPY_TRANSCRIBE_API_KEY: "gl-key", CLIPY_TRANSCRIBE_MODEL: "solaria-1" }).transcription).toEqual({
+      kind: "gladia",
+      apiKey: "gl-key",
+      model: "solaria-1",
+    });
     expect(loadConfig({ ...env, CLIPY_TRANSCRIBE: "local" }).transcription).toEqual({ kind: "local", model: "english-fast" });
     expect(loadConfig({ ...env, CLIPY_TRANSCRIBE: "none" }).transcription).toEqual({ kind: "none" });
   });
@@ -346,6 +354,11 @@ describe("transcription presets", () => {
   it("accepts revai in config.json", () => {
     saveConfig({ transcription: { kind: "revai", apiKey: "rev-file-key" } }, env);
     expect(loadConfig(env).transcription).toEqual({ kind: "revai", apiKey: "rev-file-key" });
+  });
+
+  it("accepts gladia in config.json", () => {
+    saveConfig({ transcription: { kind: "gladia", apiKey: "gl-file-key" } }, env);
+    expect(loadConfig(env).transcription).toEqual({ kind: "gladia", apiKey: "gl-file-key" });
   });
 
   it("refuses a transcription key or hosted model without CLIPY_TRANSCRIBE", () => {
@@ -525,6 +538,7 @@ describe("transcription.language", () => {
     { kind: "elevenlabs", apiKey: "k" },
     { kind: "gemini", apiKey: "k" },
     { kind: "revai", apiKey: "k" },
+    { kind: "gladia", apiKey: "k" },
   ];
 
   it.each(engines)("round-trips a language for $kind and lets the environment override it", (engine) => {

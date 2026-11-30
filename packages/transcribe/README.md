@@ -15,6 +15,7 @@ The `transcribe()` function accepts a `TranscriptionConfig` with one of these ki
 | `assemblyai` | Sends audio to AssemblyAI using the configured API key. |
 | `elevenlabs` | Sends audio to ElevenLabs using the configured API key. |
 | `gemini` | Sends audio to Gemini using the configured API key. |
+| `gladia` | Sends audio to Gladia using the configured API key. After the transcript is read, it asks Gladia to delete the job and its audio. |
 
 For hosted providers, `baseUrl` is optional and can be used for a regional endpoint, proxy, or test server. The `openai-compatible` configuration requires a `baseUrl`, `apiKey`, and `model`. The other hosted providers accept an API key and may optionally accept a model and base URL.
 
@@ -140,6 +141,7 @@ These kinds send audio to their configured transcription provider:
 - `assemblyai`
 - `elevenlabs`
 - `gemini`
+- `gladia`
 
 Hosted providers use the user's configured API key.
 
